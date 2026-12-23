@@ -680,7 +680,7 @@
                             <button type="button" onclick="window.clearMedia('video')" class="text-[11px] text-rose-600 font-bold hover:underline">ลบวิดีโอ</button>
                         </div>
                         <div id="prev-video" class="w-full h-40 bg-slate-900 rounded-lg overflow-hidden"></div>
-                        <input type="file" id="file-video" accept="video/*" class="mt-2 w-full text-xs">
+                        <input type="file" id="file-video" data-media-kind="video" accept="video/*,.mov,.mp4,.webm" class="mt-2 w-full text-xs">
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -691,7 +691,7 @@
                                 <button type="button" onclick="window.clearMedia('start')" class="text-[11px] text-rose-600 font-bold hover:underline">ลบรูป</button>
                             </div>
                             <div id="prev-start" class="w-full h-32 bg-slate-100 rounded-lg overflow-hidden"></div>
-                            <input type="file" id="file-start" accept="image/*" class="mt-2 w-full text-xs">
+                            <input type="file" id="file-start" data-media-kind="start" accept="image/*" class="mt-2 w-full text-xs">
                         </div>
                         <!-- ภาพจานที่เสร็จแล้ว -->
                         <div class="bg-white p-3 rounded-xl border border-slate-200">
@@ -700,7 +700,7 @@
                                 <button type="button" onclick="window.clearMedia('end')" class="text-[11px] text-rose-600 font-bold hover:underline">ลบรูป</button>
                             </div>
                             <div id="prev-end" class="w-full h-32 bg-slate-100 rounded-lg overflow-hidden"></div>
-                            <input type="file" id="file-end" accept="image/*" class="mt-2 w-full text-xs">
+                            <input type="file" id="file-end" data-media-kind="end" accept="image/*" class="mt-2 w-full text-xs">
                         </div>
                     </div>
 
@@ -4160,23 +4160,35 @@
                 : `<img src="${src}" class="w-full h-full object-cover">`;
         }
 
-        function bindFileInput(kind) {
-            document.getElementById('file-' + kind).addEventListener('change', (e) => {
-                const file = e.target.files[0];
-                if (!file) return;
-                const isVideo = kind === 'video';
-                if (isVideo && !file.type.startsWith('video/')) { alert('กรุณาเลือกไฟล์วิดีโอ'); e.target.value = ''; return; }
-                if (!isVideo && !file.type.startsWith('image/')) { alert('กรุณาเลือกไฟล์รูปภาพ'); e.target.value = ''; return; }
-                const limitMb = isVideo ? MAX_VIDEO_MB : MAX_IMAGE_MB;
-                if (file.size > limitMb * 1024 * 1024) { alert(`ไฟล์ใหญ่เกิน ${limitMb} MB`); e.target.value = ''; return; }
-                pending[kind] = file;
-                cleared[kind] = false;
-                renderPreview(kind);
-            });
-        }
-        bindFileInput('video');
-        bindFileInput('start');
-        bindFileInput('end');
+        const VIDEO_EXT = /\.(mp4|mov|webm|m4v)$/i;
+        const IMAGE_EXT = /\.(png|jpe?g|webp|gif|heic|heif)$/i;
+
+        // ใช้ event delegation: จับ change ของ input ที่มี data-media-kind ทุกตัว
+        document.addEventListener('change', (e) => {
+            const input = e.target;
+            const kind = input && input.dataset ? input.dataset.mediaKind : null;
+            if (!kind) return;
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const isVideo = kind === 'video';
+            const okType = isVideo
+                ? (file.type.startsWith('video/') || VIDEO_EXT.test(file.name))
+                : (file.type.startsWith('image/') || IMAGE_EXT.test(file.name));
+            if (!okType) {
+                alert(isVideo ? 'กรุณาเลือกไฟล์วิดีโอ (mp4 / mov / webm)' : 'กรุณาเลือกไฟล์รูปภาพ');
+                input.value = '';
+                return;
+            }
+            const limitMb = isVideo ? MAX_VIDEO_MB : MAX_IMAGE_MB;
+            if (file.size > limitMb * 1024 * 1024) {
+                alert(`ไฟล์ใหญ่เกิน ${limitMb} MB`);
+                input.value = '';
+                return;
+            }
+            pending[kind] = file;
+            cleared[kind] = false;
+            renderPreview(kind);
+        });
 
         window.clearMedia = (kind) => {
             pending[kind] = null;
@@ -4305,6 +4317,11 @@
             setBusy(true, 'กำลังเตรียมบันทึก...');
 
             try {
+                // สำรอง: ถ้ามีไฟล์อยู่ใน input แต่ยังไม่อยู่ใน state ให้ดึงมาใช้
+                for (const k of ['video', 'start', 'end']) {
+                    const inputFile = document.getElementById('file-' + k).files[0];
+                    if (!pending[k] && inputFile && !cleared[k]) pending[k] = inputFile;
+                }
                 const urls = {};
                 for (const kind of ['video', 'start', 'end']) {
                     if (pending[kind]) {
