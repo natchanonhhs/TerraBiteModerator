@@ -4010,6 +4010,11 @@
         // เมนูที่เป็นกระแส (หน้าแรกวิดีโอ) - ใช้ db / supabase ของระบบ POS ตัวเดียวกัน
         // ======================================================
         (() => {
+        // ค่าคงที่ของส่วนอัปโหลด (ตกหล่นตอนรวมไฟล์ จึงเพิ่มกลับมา)
+        const BUCKET = 'restaurant-assets';
+        const MAX_VIDEO_MB = 100;
+        const MAX_IMAGE_MB = 10;
+
         let highlightList = [];
         let mainMenuList = [];
 
@@ -4320,7 +4325,7 @@
                 // สำรอง: ถ้ามีไฟล์อยู่ใน input แต่ยังไม่อยู่ใน state ให้ดึงมาใช้
                 for (const k of ['video', 'start', 'end']) {
                     const inputFile = document.getElementById('file-' + k).files[0];
-                    if (!pending[k] && inputFile && !cleared[k]) pending[k] = inputFile;
+                    if (!pending[k] && inputFile && !cleared[k]) { pending[k] = inputFile; renderPreview(k); }
                 }
                 const urls = {};
                 for (const kind of ['video', 'start', 'end']) {
