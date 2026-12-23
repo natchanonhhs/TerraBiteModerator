@@ -182,6 +182,9 @@
             <button onclick="switchView('coupons')" id="nav-coupons" class="w-full flex items-center gap-3 px-4 py-2 hover:bg-slate-800 text-slate-400 hover:text-slate-200 rounded-lg text-sm transition-all mt-2 text-left">
                 <i class="fas fa-cog w-5 text-center"></i> ตั้งค่าร้านค้าและคูปอง
             </button>
+            <button onclick="switchView('highlight')" id="nav-highlight" class="w-full flex items-center gap-3 px-4 py-2 hover:bg-slate-800 text-slate-400 hover:text-slate-200 rounded-lg text-sm transition-all mt-2 text-left">
+                <i class="fas fa-fire w-5 text-center text-amber-500"></i> เมนูที่เป็นกระแส (หน้าแรก)
+            </button>
             <button onclick="switchView('history')" id="nav-history" class="w-full flex items-center gap-3 px-4 py-2 hover:bg-slate-800 text-slate-400 hover:text-slate-200 rounded-lg text-sm transition-all mt-2 text-left">
                 <i class="fas fa-history w-5 text-center"></i> ประวัติรายการย้อนหลัง
             </button>
@@ -305,52 +308,28 @@
         <div id="view-menu" class="hidden flex-col flex-1 overflow-hidden w-full h-full">
             <div class="bg-white h-16 border-b border-slate-200 flex items-center justify-between px-6 shrink-0 shadow-sm">
                 <h2 class="text-lg font-bold text-slate-800">จัดการคลังเมนูอาหาร</h2>
-                <button id="btn-new-menu" onclick="openMenuPanel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-lg font-medium shadow-sm flex items-center gap-2">
+                <button onclick="openMenuPanel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-lg font-medium shadow-sm flex items-center gap-2">
                     <i class="fas fa-plus"></i> สร้างเมนูใหม่
                 </button>
             </div>
-
-            <!-- แท็บสลับระหว่างคลังเมนูทั้งหมด และเมนูที่เป็นกระแส -->
-            <div class="px-6 py-3 bg-white border-b border-slate-200 flex gap-2 shrink-0">
-                <button id="menu-tab-btn-normal" onclick="window.setMenuTab('normal')" class="px-4 py-2 rounded-lg text-sm font-bold transition-colors">
-                    <i class="fas fa-utensils mr-1"></i> คลังเมนูทั้งหมด
-                </button>
-                <button id="menu-tab-btn-highlight" onclick="window.setMenuTab('highlight')" class="px-4 py-2 rounded-lg text-sm font-bold transition-colors">
-                    <i class="fas fa-fire mr-1 text-amber-500"></i> เมนูที่เป็นกระแส (หน้าแรกวิดีโอ)
-                </button>
+            <div class="px-6 py-4 bg-white border-b border-slate-200 flex gap-2 overflow-x-auto scrollbar-hide shrink-0" id="menu-category-filters"></div>
+            <div class="flex-1 overflow-y-auto p-6 min-h-0">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" id="menu-list-container"></div>
             </div>
+        </div>
 
-            <!-- แท็บที่ 1: คลังเมนูทั้งหมด -->
-            <div id="menu-tab-normal" class="flex-1 min-h-0 flex flex-col overflow-hidden">
-                <div class="px-6 py-4 bg-white border-b border-slate-200 flex gap-2 overflow-x-auto scrollbar-hide shrink-0" id="menu-category-filters"></div>
-                <div class="flex-1 overflow-y-auto p-6 min-h-0">
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" id="menu-list-container"></div>
+        <!-- VIEW: เมนูที่เป็นกระแส (หน้าแรกวิดีโอ) -->
+        <div id="view-highlight" class="hidden flex-col flex-1 overflow-hidden w-full h-full">
+            <div class="bg-white h-16 border-b border-slate-200 flex items-center justify-between px-6 shrink-0 shadow-sm gap-2">
+                <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2"><i class="fas fa-fire text-amber-500"></i> จัดการเมนูที่เป็นกระแส (หน้าแรกวิดีโอ)</h2>
+                <div class="flex gap-2">
+                    <button onclick="window.seedDemoHighlights()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2"><i class="fas fa-magic"></i> โหลดตัวอย่าง</button>
+                    <button onclick="window.openHighlightForm()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-lg text-sm font-bold shadow-sm flex items-center gap-2"><i class="fas fa-plus"></i> เพิ่มเมนูไฮไลท์ใหม่</button>
                 </div>
             </div>
-
-            <!-- แท็บที่ 2: เมนูที่เป็นกระแส (Highlight Video Menu) -->
-            <div id="menu-tab-highlight" style="display:none" class="flex-1 min-h-0 flex flex-col overflow-hidden">
-                <div class="px-6 py-4 bg-white border-b border-slate-200 flex flex-wrap justify-between items-center gap-3 shrink-0">
-                    <p class="text-sm text-slate-500">
-                        ปรับแต่งวิดีโอ ชื่อ ราคา และ Option ของเมนูไฮไลท์ (หากไม่มีรายการที่เปิดใช้งาน หน้าลูกค้าจะแสดงหน้าเมนูทั้งหมดอัตโนมัติ)
-                    </p>
-                    <div class="flex flex-wrap gap-2">
-                        <button onclick="window.seedDemoHighlights()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-4 py-2 rounded-xl text-sm font-bold transition-colors flex items-center gap-2">
-                            <i class="fas fa-magic"></i> โหลดตัวอย่าง 3 เมนูวิดีโอ
-                        </button>
-                        <button onclick="window.openHighlightForm()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-xl text-sm font-bold shadow-sm transition-colors flex items-center gap-2">
-                            <i class="fas fa-plus"></i> เพิ่มเมนูไฮไลท์ใหม่
-                        </button>
-                    </div>
-                </div>
-                <div class="flex-1 overflow-y-auto p-6 min-h-0">
-                    <div id="highlights-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                        <div class="col-span-full text-center py-12 text-slate-400">
-                            <i class="fas fa-spinner fa-spin text-2xl mb-2"></i>
-                            <p>กำลังโหลดข้อมูลเมนูไฮไลท์...</p>
-                        </div>
-                    </div>
-                </div>
+            <div class="flex-1 overflow-y-auto p-6 min-h-0">
+                <p class="text-sm text-slate-500 mb-4">ปรับแต่งวิดีโอ ชื่อ ราคา และ Option ของเมนูไฮไลท์ (หากไม่มีรายการที่เปิดใช้งาน หน้าลูกค้าจะแสดงหน้าเมนูทั้งหมดอัตโนมัติ)</p>
+                <div id="highlights-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
             </div>
         </div>
 
@@ -613,6 +592,164 @@
         </div>
 
     </main>
+
+    <!-- ======================================================= -->
+    <!-- MODAL: เพิ่ม / แก้ไข เมนูไฮไลท์ -->
+    <!-- ======================================================= -->
+    <div id="hl-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+            <div class="p-5 bg-emerald-600 text-white flex justify-between items-center sticky top-0 z-10">
+                <h2 class="text-lg font-bold" id="hl-modal-title">เพิ่มเมนูที่เป็นกระแส</h2>
+                <button type="button" onclick="window.closeHighlightForm()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <form id="hl-form" onsubmit="window.saveHighlightMenu(event)" class="p-6 overflow-y-auto space-y-5 flex-1">
+                <input type="hidden" id="hl-id">
+
+                <!-- ดึงข้อมูลจากเมนูหลักที่มีอยู่ -->
+                <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4">
+                    <label class="block text-xs font-bold text-emerald-800 mb-1.5">
+                        <i class="fas fa-link mr-1"></i> เชื่อมต่อกับเมนูหลักในร้าน (ไม่บังคับ - ช่วยดึงชื่อ ราคา Option และใช้ร่วมกับคูปอง)
+                    </label>
+                    <select id="hl-linked-menu" onchange="window.onSelectLinkedMenu(this.value)" class="w-full p-2.5 bg-white border border-emerald-200 rounded-xl text-sm outline-none focus:border-emerald-500">
+                        <option value="">-- สร้างอิสระ / ไม่ผูกกับเมนูหลัก --</option>
+                    </select>
+                </div>
+
+                <!-- แถวที่ 1: ลำดับ, ป้ายกำกับ, เปิดใช้งาน -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">ลำดับการแสดงผล</label>
+                        <input type="number" id="hl-order" value="1" min="1" required class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:border-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">ข้อความป้าย Badge</label>
+                        <input type="text" id="hl-badge" value="เมนูที่เป็นกระแส" placeholder="เช่น เมนูที่เป็นกระแส, แนะนำ" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:border-emerald-500 outline-none">
+                    </div>
+                    <div class="flex items-end pb-2">
+                        <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                            <input type="checkbox" id="hl-active" checked class="w-5 h-5 text-emerald-600 rounded focus:ring-emerald-500">
+                            <span class="text-sm font-bold text-slate-700">เปิดใช้งานหน้าแรก</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- แถวที่ 2: ชื่อแท็บ, ชื่อเมนู 2 บรรทัด -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">ชื่อบนแถบแท็บ (สั้นๆ) *</label>
+                        <input type="text" id="hl-tab-name" required placeholder="เช่น BIBIMBAP" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:border-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">ชื่อเมนู บรรทัดที่ 1 *</label>
+                        <input type="text" id="hl-title-1" required placeholder="เช่น The Stone" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:border-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">ชื่อเมนู บรรทัดที่ 2</label>
+                        <input type="text" id="hl-title-2" placeholder="เช่น Bowl" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:border-emerald-500 outline-none">
+                    </div>
+                </div>
+
+                <!-- แถวที่ 3: คำอธิบาย, ขนาด/จำนวน, ราคา -->
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">คำอธิบายเมนู</label>
+                        <input type="text" id="hl-desc" placeholder="เช่น ข้าวร้อนๆ เนื้อบูลโกกิ ซอสโคชูจัง" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:border-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">ข้อความเสริม/ขนาด</label>
+                        <input type="text" id="hl-extra" placeholder="เช่น 8 ชิ้น" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:border-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">ราคา (บาท) *</label>
+                        <input type="number" id="hl-price" required min="0" step="1" placeholder="190" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:border-emerald-500 outline-none">
+                    </div>
+                </div>
+
+                <!-- ส่วนอัปโหลดวิดีโอและรูปภาพ (อัปโหลดตรงไป Supabase Storage) -->
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+                    <h3 class="text-sm font-bold text-slate-700"><i class="fas fa-film text-emerald-600 mr-1"></i> ตั้งค่าวิดีโอ & รูปภาพ (Media)</h3>
+                    <p class="text-[11px] text-slate-500">เลือกไฟล์จากเครื่องได้เลย ระบบจะอัปโหลดขึ้น Supabase ให้อัตโนมัติ ไม่ต้องแปลงเป็นลิงก์</p>
+
+                    <!-- วิดีโอ -->
+                    <div class="bg-white p-3 rounded-xl border border-slate-200">
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="text-xs font-bold text-slate-600">วิดีโอตอนปรุงอาหาร (.mp4 / .mov / .webm)</label>
+                            <button type="button" onclick="window.clearMedia('video')" class="text-[11px] text-rose-600 font-bold hover:underline">ลบวิดีโอ</button>
+                        </div>
+                        <div id="prev-video" class="w-full h-40 bg-slate-900 rounded-lg overflow-hidden"></div>
+                        <input type="file" id="file-video" accept="video/*" class="mt-2 w-full text-xs">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- ภาพเริ่มต้น -->
+                        <div class="bg-white p-3 rounded-xl border border-slate-200">
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="text-xs font-bold text-slate-600">ภาพเริ่มต้น (ภาชนะเปล่า)</label>
+                                <button type="button" onclick="window.clearMedia('start')" class="text-[11px] text-rose-600 font-bold hover:underline">ลบรูป</button>
+                            </div>
+                            <div id="prev-start" class="w-full h-32 bg-slate-100 rounded-lg overflow-hidden"></div>
+                            <input type="file" id="file-start" accept="image/*" class="mt-2 w-full text-xs">
+                        </div>
+                        <!-- ภาพจานที่เสร็จแล้ว -->
+                        <div class="bg-white p-3 rounded-xl border border-slate-200">
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="text-xs font-bold text-slate-600">ภาพจานที่เสร็จแล้ว *</label>
+                                <button type="button" onclick="window.clearMedia('end')" class="text-[11px] text-rose-600 font-bold hover:underline">ลบรูป</button>
+                            </div>
+                            <div id="prev-end" class="w-full h-32 bg-slate-100 rounded-lg overflow-hidden"></div>
+                            <input type="file" id="file-end" accept="image/*" class="mt-2 w-full text-xs">
+                        </div>
+                    </div>
+
+                    <div class="w-48">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">วินาทีที่แสดงชื่อเมนู (วินาที)</label>
+                        <input type="number" id="hl-reveal-time" value="2.0" step="0.1" min="0" max="15" class="w-full p-2 bg-white border border-slate-200 rounded-xl text-sm focus:border-emerald-500 outline-none">
+                    </div>
+                </div>
+
+                <!-- ส่วนจัดการ Quick Options (ปุ่มเลือกซอส/รสชาติบนหน้าวิดีโอ) -->
+                <div class="bg-white p-4 rounded-2xl border border-emerald-200 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h3 class="text-sm font-bold text-emerald-800">ตัวเลือกด่วนบนหน้าวิดีโอ (Quick Pills)</h3>
+                            <p class="text-[11px] text-slate-500">แสดงเป็นปุ่มเลือกทันทีบนหน้าโชว์ เช่น ซอยการ์ลิค, ยางนยอม, ฮันนี่บัตเตอร์</p>
+                        </div>
+                        <button type="button" onclick="window.addQuickOptRow()" class="bg-emerald-50 text-emerald-700 hover:bg-emerald-100 px-3 py-1.5 rounded-lg text-xs font-bold">
+                            + เพิ่มตัวเลือกด่วน
+                        </button>
+                    </div>
+                    <div id="quick-opts-container" class="space-y-2"></div>
+                </div>
+
+                <!-- ส่วนจัดการกลุ่ม Option เพิ่มเติม -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-800">กลุ่มตัวเลือกเพิ่มเติมในหน้าต่างสั่งซื้อ (Extra Options)</h3>
+                            <p class="text-[11px] text-slate-500">หากเพิ่มส่วนนี้ เมื่อกดเพิ่มลงตะกร้าจะเปิดหน้าต่างให้ลูกค้าเลือกท็อปปิ้ง/หมายเหตุเพิ่มเติม</p>
+                        </div>
+                        <button type="button" onclick="window.addExtraOptionGroup()" class="bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold">
+                            + เพิ่มกลุ่มตัวเลือก
+                        </button>
+                    </div>
+                    <div id="extra-opts-container" class="space-y-3"></div>
+                </div>
+
+                <div id="hl-upload-status" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-3"></div>
+
+                <div class="pt-3 border-t border-slate-100 flex justify-end gap-2 sticky bottom-0 bg-white">
+                    <button type="button" onclick="window.closeHighlightForm()" class="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-600 font-bold text-sm hover:bg-slate-200">ยกเลิก</button>
+                    <button type="submit" id="hl-save-btn" class="px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 shadow-md">
+                        <i class="fas fa-save mr-1"></i> บันทึกข้อมูล
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
 
     <!-- ========================================== -->
     <!-- MODALS & PANELS -->
@@ -1093,142 +1230,6 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- MODAL: เพิ่ม / แก้ไข เมนูไฮไลท์ (Highlight) -->
-    <!-- ========================================== -->
-    <div id="hl-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[130] hidden items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
-            <div class="p-5 bg-emerald-600 text-white flex justify-between items-center sticky top-0 z-10">
-                <h2 class="text-lg font-bold" id="hl-modal-title">เพิ่มเมนูที่เป็นกระแส</h2>
-                <button type="button" onclick="window.closeHighlightForm()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-
-            <form id="hl-form" onsubmit="window.saveHighlightMenu(event)" class="p-6 overflow-y-auto space-y-5 flex-1">
-                <input type="hidden" id="hl-id">
-
-                <!-- ดึงข้อมูลจากเมนูหลักที่มีอยู่ (ใช้รายการจากคลังเมนูทั้งหมดโดยตรง) -->
-                <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4">
-                    <label class="block text-xs font-bold text-emerald-800 mb-1.5">
-                        <i class="fas fa-link mr-1"></i> เชื่อมต่อกับเมนูหลักในร้าน (ไม่บังคับ - ช่วยดึงชื่อ ราคา Option และใช้ร่วมกับคูปอง)
-                    </label>
-                    <select id="hl-linked-menu" onchange="window.onSelectLinkedMenu(this.value)" class="w-full p-2.5 bg-white border border-emerald-200 rounded-xl text-sm outline-none focus:border-emerald-500">
-                        <option value="">-- สร้างอิสระ / ไม่ผูกกับเมนูหลัก --</option>
-                    </select>
-                </div>
-
-                <!-- แถวที่ 1: ลำดับ, ป้ายกำกับ, เปิดใช้งาน -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">ลำดับการแสดงผล</label>
-                        <input type="number" id="hl-order" value="1" min="1" required class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:border-emerald-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">ข้อความป้าย Badge</label>
-                        <input type="text" id="hl-badge" value="เมนูที่เป็นกระแส" placeholder="เช่น เมนูที่เป็นกระแส, แนะนำ" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:border-emerald-500 outline-none">
-                    </div>
-                    <div class="flex items-end pb-2">
-                        <label class="flex items-center gap-2.5 cursor-pointer select-none">
-                            <input type="checkbox" id="hl-active" checked class="w-5 h-5 text-emerald-600 rounded focus:ring-emerald-500">
-                            <span class="text-sm font-bold text-slate-700">เปิดใช้งานหน้าแรก</span>
-                        </label>
-                    </div>
-                </div>
-
-                <!-- แถวที่ 2: ชื่อแท็บ, ชื่อเมนู 2 บรรทัด -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">ชื่อบนแถบแท็บ (สั้นๆ) *</label>
-                        <input type="text" id="hl-tab-name" required placeholder="เช่น BIBIMBAP" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:border-emerald-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">ชื่อเมนู บรรทัดที่ 1 *</label>
-                        <input type="text" id="hl-title-1" required placeholder="เช่น The Stone" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:border-emerald-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">ชื่อเมนู บรรทัดที่ 2</label>
-                        <input type="text" id="hl-title-2" placeholder="เช่น Bowl" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:border-emerald-500 outline-none">
-                    </div>
-                </div>
-
-                <!-- แถวที่ 3: คำอธิบาย, ขนาด/จำนวน, ราคา -->
-                <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
-                    <div class="sm:col-span-2">
-                        <label class="block text-xs font-bold text-slate-600 mb-1">คำอธิบายเมนู</label>
-                        <input type="text" id="hl-desc" placeholder="เช่น ข้าวร้อนๆ เนื้อบูลโกกิ ซอสโคชูจัง" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:border-emerald-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">ข้อความเสริม/ขนาด</label>
-                        <input type="text" id="hl-extra" placeholder="เช่น 8 ชิ้น" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:border-emerald-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">ราคา (บาท) *</label>
-                        <input type="number" id="hl-price" required min="0" step="1" placeholder="190" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:border-emerald-500 outline-none">
-                    </div>
-                </div>
-
-                <!-- ส่วนตั้งค่าวิดีโอและรูปภาพ -->
-                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
-                    <h3 class="text-sm font-bold text-slate-700"><i class="fas fa-film text-emerald-600 mr-1"></i> ตั้งค่าวิดีโอ & รูปภาพ (Media)</h3>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">ลิงก์วิดีโอตอนปรุงอาหาร (.mp4)</label>
-                        <input type="url" id="hl-video-url" placeholder="https://.../video.mp4" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-xs focus:border-emerald-500 outline-none">
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1">ลิงก์ภาพเริ่มต้น (ภาชนะเปล่า)</label>
-                            <input type="url" id="hl-start-img" placeholder="https://.../start.png" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-xs focus:border-emerald-500 outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1">ลิงก์ภาพจานที่เสร็จแล้ว *</label>
-                            <input type="url" id="hl-end-img" required placeholder="https://.../end.png" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-xs focus:border-emerald-500 outline-none">
-                        </div>
-                    </div>
-                    <div class="w-48">
-                        <label class="block text-xs font-bold text-slate-600 mb-1">วินาทีที่แสดงชื่อเมนู (วินาที)</label>
-                        <input type="number" id="hl-reveal-time" value="2.0" step="0.1" min="0" max="15" class="w-full p-2 bg-white border border-slate-200 rounded-xl text-sm focus:border-emerald-500 outline-none">
-                    </div>
-                </div>
-
-                <!-- ส่วนจัดการ Quick Options (ปุ่มเลือกซอส/รสชาติบนหน้าวิดีโอ) -->
-                <div class="bg-white p-4 rounded-2xl border border-emerald-200 space-y-3">
-                    <div class="flex justify-between items-center">
-                        <div>
-                            <h3 class="text-sm font-bold text-emerald-800">ตัวเลือกด่วนบนหน้าวิดีโอ (Quick Pills)</h3>
-                            <p class="text-[11px] text-slate-500">แสดงเป็นปุ่มเลือกทันทีบนหน้าโชว์ เช่น ซอยการ์ลิค, ยางนยอม, ฮันนี่บัตเตอร์</p>
-                        </div>
-                        <button type="button" onclick="window.addQuickOptRow()" class="bg-emerald-50 text-emerald-700 hover:bg-emerald-100 px-3 py-1.5 rounded-lg text-xs font-bold">
-                            + เพิ่มตัวเลือกด่วน
-                        </button>
-                    </div>
-                    <div id="quick-opts-container" class="space-y-2"></div>
-                </div>
-
-                <!-- ส่วนจัดการกลุ่ม Option เพิ่มเติม (เหมือนระบบเมนูหลัก) -->
-                <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3">
-                    <div class="flex justify-between items-center">
-                        <div>
-                            <h3 class="text-sm font-bold text-slate-800">กลุ่มตัวเลือกเพิ่มเติมในหน้าต่างสั่งซื้อ (Extra Options)</h3>
-                            <p class="text-[11px] text-slate-500">หากเพิ่มส่วนนี้ เมื่อกดเพิ่มลงตะกร้าจะเปิดหน้าต่างให้ลูกค้าเลือกท็อปปิ้ง/หมายเหตุเพิ่มเติม</p>
-                        </div>
-                        <button type="button" onclick="window.addExtraOptionGroup()" class="bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold">
-                            + เพิ่มกลุ่มตัวเลือก
-                        </button>
-                    </div>
-                    <div id="extra-opts-container" class="space-y-3"></div>
-                </div>
-
-                <div class="pt-3 border-t border-slate-100 flex justify-end gap-2 sticky bottom-0 bg-white">
-                    <button type="button" onclick="window.closeHighlightForm()" class="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-600 font-bold text-sm hover:bg-slate-200">ยกเลิก</button>
-                    <button type="submit" id="hl-save-btn" class="px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 shadow-md">
-                        <i class="fas fa-save mr-1"></i> บันทึกข้อมูล
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- ========================================== -->
     <!-- SCRIPT -->
     <!-- ========================================== -->
     <script type="module">
@@ -1308,6 +1309,15 @@
         const pendingAudioLoads = new Map();
         const notifiedOrderIds = new Set();
         const notifiedCallIds = new Map();
+        // กันเสียงซ้ำ: โต๊ะเดียวกันจะดังไม่เกินหนึ่งครั้งในช่วงเวลาสั้น ๆ (ออเดอร์กับการเรียกโต๊ะมาพร้อมกันได้)
+        const recentTableAlerts = new Map();
+        function shouldAlertTable(tableNo, windowMs = 8000) {
+            const key = String(tableNo || '').trim();
+            const now = Date.now();
+            if (now - (recentTableAlerts.get(key) || 0) < windowMs) return false;
+            recentTableAlerts.set(key, now);
+            return true;
+        }
         const audioCashier = ['แคชเชียร์.mp3'];
         const audioDeliveryPaid = ['ชำระเงินแล้ว.mp3'];
         const audioDeliveryCOD = ['เก็บเงินปลายทาง.mp3'];
@@ -1410,6 +1420,24 @@
             drainAudioQueue();
         }
 
+        // ทางออกเสียงแบบขยาย (ดังกว่าปกติ) ผ่าน compressor กันเสียงแตก
+        let notifyOutput = null;
+        let notifyOutputCtx = null;
+        function getNotifyOutput() {
+            if (notifyOutput && notifyOutputCtx === audioContext) return notifyOutput;
+            const gain = audioContext.createGain();
+            gain.gain.value = 2.0;
+            const compressor = audioContext.createDynamicsCompressor();
+            compressor.threshold.value = -6;
+            compressor.knee.value = 6;
+            compressor.ratio.value = 12;
+            gain.connect(compressor);
+            compressor.connect(audioContext.destination);
+            notifyOutput = gain;
+            notifyOutputCtx = audioContext;
+            return gain;
+        }
+
         async function drainAudioQueue() {
             if (audioWorkerRunning || !isSoundEnabled || !audioInitialized) return;
             audioWorkerRunning = true;
@@ -1428,7 +1456,7 @@
                         const completed = await new Promise((resolve) => {
                             const source = audioContext.createBufferSource();
                             source.buffer = buffer;
-                            source.connect(audioContext.destination);
+                            source.connect(getNotifyOutput());
                             let settled = false;
                             const finish = (done) => {
                                 if (settled) return;
@@ -1753,7 +1781,7 @@
 
         window.switchView = (view) => {
             currentActiveView = view;
-            ['pos', 'orders', 'delivery', 'menu', 'coupons', 'analytics', 'history'].forEach(v => {
+            ['pos', 'orders', 'delivery', 'menu', 'highlight', 'coupons', 'analytics', 'history'].forEach(v => {
                 const viewEl = document.getElementById(`view-${v}`);
                 const navEl = document.getElementById(`nav-${v}`);
                 if(viewEl) {
@@ -2230,7 +2258,8 @@
                     const docId = change.doc.id;
                     const data = change.doc.data();
                     
-                    if (!isInitialOrderLoad && data.status !== 'เสร็จสิ้น' && data.status !== 'รอชำระเงิน' && !notifiedOrderIds.has(docId)) {
+                    if (change.doc.metadata?.hasPendingWrites) notifiedOrderIds.add(docId);
+                    if (!isInitialOrderLoad && !change.doc.metadata?.hasPendingWrites && data.status !== 'เสร็จสิ้น' && data.status !== 'รอชำระเงิน' && !notifiedOrderIds.has(docId)) {
                         notifiedOrderIds.add(docId); // บันทึก ID ไม่ให้เสียงดังซ้ำ
                         
                         if (data.type === 'delivery') {
@@ -2243,10 +2272,8 @@
                             // ออเดอร์ทานที่ร้าน (ระบุโต๊ะ)
                             const tableNo = String(data.table).trim();
                             const tableAudio = audioTableMap[tableNo];
-                            if (tableAudio) {
-                                playAudioSequentially([tableAudio]);
-                            } else {
-                                playAudioSequentially([bellSound]);
+                            if (shouldAlertTable(tableNo)) {
+                                playAudioSequentially([tableAudio || bellSound]);
                             }
                         }
                     } else if (isInitialOrderLoad) {
@@ -2301,7 +2328,7 @@
                     const fingerprint = JSON.stringify([type, tableNo, stamp]);
                     if (notifiedCallIds.get(callId) !== fingerprint) {
                         notifiedCallIds.set(callId, fingerprint);
-                        playAudioSequentially(
+                        if (type === 'checkbill' || shouldAlertTable(tableNo)) playAudioSequentially(
                             [type === 'checkbill' ? audioCheckBill : bellSound],
                             () => notifiedCallIds.get(callId) === fingerprint
                         );
@@ -3979,46 +4006,55 @@
             switchView('orders');
         };
 
-        // ==========================================
-        // 🟢 เมนูที่เป็นกระแส (หน้าแรกวิดีโอ) — Firestore "highlight_menus"
-        // ใช้ db เดียวกัน และอ้างอิงคลังเมนูหลัก (adminMenus) โดยตรง
-        // ==========================================
+        // ======================================================
+        // เมนูที่เป็นกระแส (หน้าแรกวิดีโอ) - ใช้ db / supabase ของระบบ POS ตัวเดียวกัน
+        // ======================================================
+        (() => {
         let highlightList = [];
+        let mainMenuList = [];
 
-        window.setMenuTab = (tab) => {
-            const isHighlight = tab === 'highlight';
-            document.getElementById('menu-tab-normal').style.display = isHighlight ? 'none' : 'flex';
-            document.getElementById('menu-tab-highlight').style.display = isHighlight ? 'flex' : 'none';
-            document.getElementById('btn-new-menu').style.display = isHighlight ? 'none' : '';
+        // สถานะรูป/วิดีโอในฟอร์มปัจจุบัน
+        const media = { video: '', start: '', end: '' };      // URL ที่บันทึกอยู่แล้ว
+        const pending = { video: null, start: null, end: null }; // ไฟล์ที่เลือกใหม่ รออัปโหลด
+        const cleared = { video: false, start: false, end: false }; // ผู้ใช้กดลบ
 
-            const activeCls = 'bg-slate-800 text-white shadow-sm';
-            const idleCls = 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50';
-            document.getElementById('menu-tab-btn-normal').className = `px-4 py-2 rounded-lg text-sm font-bold transition-colors ${isHighlight ? idleCls : activeCls}`;
-            document.getElementById('menu-tab-btn-highlight').className = `px-4 py-2 rounded-lg text-sm font-bold transition-colors ${isHighlight ? activeCls : idleCls}`;
-        };
-        window.setMenuTab('normal');
+        const LABELS = { video: 'วิดีโอ', start: 'ภาพเริ่มต้น', end: 'ภาพจานที่เสร็จแล้ว' };
 
-        function populateLinkedMenuSelect(selectedId = '') {
+        const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        // ---------- 1. รายการเมนูหลักสำหรับผูกข้อมูล ----------
+        onSnapshot(query(collection(db, "menu_items"), orderBy("created_at", "asc")), (snap) => {
+            mainMenuList = [];
             const select = document.getElementById('hl-linked-menu');
-            select.innerHTML = '';
-            select.add(new Option('-- สร้างอิสระ / ไม่ผูกกับเมนูหลัก --', ''));
-            adminMenus.forEach(m => {
-                select.add(new Option(`${m.name} (฿${m.price})`, m.id));
+            const current = select.value;
+            select.innerHTML = '<option value="">-- สร้างอิสระ / ไม่ผูกกับเมนูหลัก --</option>';
+            snap.forEach(d => {
+                const item = { id: d.id, ...d.data() };
+                mainMenuList.push(item);
+                const opt = document.createElement('option');
+                opt.value = item.id;
+                opt.textContent = `${item.name} (฿${item.price})`;
+                select.appendChild(opt);
             });
-            select.value = selectedId || '';
-        }
+            select.value = current;
+        });
 
         window.onSelectLinkedMenu = (menuId) => {
-            const m = adminMenus.find(x => x.id === menuId);
+            const m = mainMenuList.find(x => x.id === menuId);
             if (!m) return;
             document.getElementById('hl-tab-name').value = String(m.name || '').slice(0, 14).toUpperCase();
             document.getElementById('hl-title-1').value = m.name || '';
             document.getElementById('hl-title-2').value = '';
             document.getElementById('hl-price').value = m.price || 0;
             if (m.img) {
-                document.getElementById('hl-end-img').value = m.img;
-                if (!document.getElementById('hl-start-img').value) {
-                    document.getElementById('hl-start-img').value = m.img;
+                media.end = m.img;
+                cleared.end = false;
+                pending.end = null;
+                renderPreview('end');
+                if (!media.start) {
+                    media.start = m.img;
+                    cleared.start = false;
+                    renderPreview('start');
                 }
             }
             if (Array.isArray(m.options) && m.options.length > 0) {
@@ -4026,6 +4062,7 @@
             }
         };
 
+        // ---------- 2. รายการเมนูไฮไลท์ทั้งหมด ----------
         onSnapshot(query(collection(db, "highlight_menus"), orderBy("order", "asc")), (snap) => {
             highlightList = [];
             snap.forEach(d => highlightList.push({ id: d.id, ...d.data() }));
@@ -4034,7 +4071,6 @@
 
         function renderHighlightsGrid() {
             const container = document.getElementById('highlights-list');
-            if (!container) return;
             if (highlightList.length === 0) {
                 container.innerHTML = `
                     <div class="col-span-full bg-white rounded-2xl p-10 text-center border border-dashed border-slate-300">
@@ -4044,8 +4080,7 @@
                         <button onclick="window.seedDemoHighlights()" class="bg-emerald-600 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm hover:bg-emerald-700">
                             <i class="fas fa-magic mr-1"></i> โหลดตัวอย่าง 3 เมนูวิดีโอทันที
                         </button>
-                    </div>
-                `;
+                    </div>`;
                 return;
             }
 
@@ -4053,25 +4088,24 @@
                 const isActive = item.active !== false;
                 const qCount = Array.isArray(item.quickOptions) ? item.quickOptions.length : 0;
                 const optCount = Array.isArray(item.options) ? item.options.length : 0;
+                const thumb = item.endImgUrl || item.startImgUrl || '';
 
                 return `
                     <div class="bg-white rounded-2xl shadow-sm border ${isActive ? 'border-emerald-200' : 'border-slate-200 opacity-65'} overflow-hidden flex flex-col">
                         <div class="relative h-44 bg-slate-900">
-                            <img src="${item.endImgUrl || item.startImgUrl || ''}" class="w-full h-full object-cover">
-                            <span class="absolute top-3 left-3 bg-slate-900/80 text-white text-xs font-bold px-2.5 py-1 rounded-lg">
-                                ลำดับ #${item.order || 1}
-                            </span>
+                            ${thumb ? `<img src="${esc(thumb)}" class="w-full h-full object-cover">` : ''}
+                            <span class="absolute top-3 left-3 bg-slate-900/80 text-white text-xs font-bold px-2.5 py-1 rounded-lg">ลำดับ #${esc(item.order || 1)}</span>
                             ${item.videoUrl ? `<span class="absolute top-3 right-3 bg-emerald-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg shadow"><i class="fas fa-video mr-1"></i>มีวิดีโอ</span>` : ''}
                         </div>
 
                         <div class="p-4 flex-1 flex flex-col justify-between">
                             <div>
                                 <div class="flex justify-between items-start gap-2">
-                                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">${item.tabName || '-'}</span>
-                                    <span class="font-bold text-lg text-emerald-700">฿${item.price}</span>
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">${esc(item.tabName || '-')}</span>
+                                    <span class="font-bold text-lg text-emerald-700">฿${esc(item.price)}</span>
                                 </div>
-                                <h3 class="font-bold text-lg text-slate-800 mt-1">${item.titleLine1 || ''} ${item.titleLine2 || ''}</h3>
-                                <p class="text-xs text-slate-500 mt-1 line-clamp-2">${item.description || ''}</p>
+                                <h3 class="font-bold text-lg text-slate-800 mt-1">${esc(item.titleLine1 || '')} ${esc(item.titleLine2 || '')}</h3>
+                                <p class="text-xs text-slate-500 mt-1 line-clamp-2">${esc(item.description || '')}</p>
                                 <div class="flex flex-wrap gap-1.5 mt-3 text-[11px] text-slate-600">
                                     <span class="bg-slate-100 px-2 py-0.5 rounded">ปุ่มด่วน: ${qCount}</span>
                                     <span class="bg-slate-100 px-2 py-0.5 rounded">กลุ่ม Option: ${optCount}</span>
@@ -4092,39 +4126,89 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
-                `;
+                    </div>`;
             }).join('');
         }
 
-        // จัดการแถว Quick Options & กลุ่ม Extra Options
+        // ---------- 3. อัปโหลดไฟล์ตรงไป Supabase Storage ----------
+        async function uploadMedia(file, kind) {
+            const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin';
+            const path = `highlights/${kind}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+            const { error } = await supabase.storage.from(BUCKET).upload(path, file, {
+                cacheControl: '3600',
+                upsert: false,
+                contentType: file.type || undefined
+            });
+            if (error) throw new Error(`อัปโหลด${LABELS[kind]}ไม่สำเร็จ: ${error.message}`);
+            const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
+            return data.publicUrl;
+        }
+
+        // ---------- 4. พรีวิวและการเลือกไฟล์ในฟอร์ม ----------
+        function renderPreview(kind) {
+            const box = document.getElementById('prev-' + kind);
+            let src = '';
+            if (pending[kind]) src = URL.createObjectURL(pending[kind]);
+            else if (!cleared[kind]) src = media[kind] || '';
+
+            if (!src) {
+                box.innerHTML = '<div class="w-full h-full flex items-center justify-center text-slate-400 text-xs">ยังไม่มีไฟล์</div>';
+                return;
+            }
+            box.innerHTML = kind === 'video'
+                ? `<video src="${src}" class="w-full h-full object-contain" controls muted playsinline preload="metadata"></video>`
+                : `<img src="${src}" class="w-full h-full object-cover">`;
+        }
+
+        function bindFileInput(kind) {
+            document.getElementById('file-' + kind).addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const isVideo = kind === 'video';
+                if (isVideo && !file.type.startsWith('video/')) { alert('กรุณาเลือกไฟล์วิดีโอ'); e.target.value = ''; return; }
+                if (!isVideo && !file.type.startsWith('image/')) { alert('กรุณาเลือกไฟล์รูปภาพ'); e.target.value = ''; return; }
+                const limitMb = isVideo ? MAX_VIDEO_MB : MAX_IMAGE_MB;
+                if (file.size > limitMb * 1024 * 1024) { alert(`ไฟล์ใหญ่เกิน ${limitMb} MB`); e.target.value = ''; return; }
+                pending[kind] = file;
+                cleared[kind] = false;
+                renderPreview(kind);
+            });
+        }
+        bindFileInput('video');
+        bindFileInput('start');
+        bindFileInput('end');
+
+        window.clearMedia = (kind) => {
+            pending[kind] = null;
+            cleared[kind] = true;
+            document.getElementById('file-' + kind).value = '';
+            renderPreview(kind);
+        };
+
+        // ---------- 5. ฟอร์ม Quick Options & Extra Option Groups ----------
         window.addQuickOptRow = (name = '', price = 0) => {
-            const container = document.getElementById('quick-opts-container');
             const row = document.createElement('div');
             row.className = 'flex gap-2 items-center quick-opt-row';
             row.innerHTML = `
-                <input type="text" placeholder="ชื่อตัวเลือก เช่น ซอยการ์ลิค" value="${name}" class="q-name flex-1 p-2 border border-slate-200 rounded-xl text-sm outline-none focus:border-emerald-500">
-                <input type="number" placeholder="ราคาบวกเพิ่ม" value="${price}" min="0" class="q-price w-28 p-2 border border-slate-200 rounded-xl text-sm outline-none focus:border-emerald-500">
-                <button type="button" onclick="this.parentElement.remove()" class="w-8 h-8 text-rose-500 hover:bg-rose-50 rounded-lg flex items-center justify-center"><i class="fas fa-times"></i></button>
-            `;
-            container.appendChild(row);
+                <input type="text" placeholder="ชื่อตัวเลือก เช่น ซอยการ์ลิค" value="${esc(name)}" class="q-name flex-1 p-2 border border-slate-200 rounded-xl text-sm outline-none focus:border-emerald-500">
+                <input type="number" placeholder="ราคาบวกเพิ่ม" value="${esc(price)}" min="0" class="q-price w-28 p-2 border border-slate-200 rounded-xl text-sm outline-none focus:border-emerald-500">
+                <button type="button" onclick="this.parentElement.remove()" class="w-8 h-8 text-rose-500 hover:bg-rose-50 rounded-lg flex items-center justify-center"><i class="fas fa-times"></i></button>`;
+            document.getElementById('quick-opts-container').appendChild(row);
         };
 
         function renderExtraOptionsForm(groups = []) {
-            const container = document.getElementById('extra-opts-container');
-            container.innerHTML = '';
+            document.getElementById('extra-opts-container').innerHTML = '';
             groups.forEach(g => window.addExtraOptionGroup(g));
         }
 
         window.addExtraOptionGroup = (group = null) => {
-            const container = document.getElementById('extra-opts-container');
             const gId = group?.id || ('grp_' + Date.now() + Math.floor(Math.random() * 100));
             const div = document.createElement('div');
             div.className = 'p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2.5 extra-opt-group';
             div.dataset.gid = gId;
             div.innerHTML = `
                 <div class="flex flex-wrap gap-2 items-center">
-                    <input type="text" placeholder="ชื่อกลุ่ม เช่น ระดับความเผ็ด, ท็อปปิ้ง" value="${group?.title || ''}" class="g-title flex-1 p-2 bg-white border border-slate-200 rounded-lg text-sm font-bold outline-none focus:border-emerald-500">
+                    <input type="text" placeholder="ชื่อกลุ่ม เช่น ระดับความเผ็ด, ท็อปปิ้ง" value="${esc(group?.title || '')}" class="g-title flex-1 p-2 bg-white border border-slate-200 rounded-lg text-sm font-bold outline-none focus:border-emerald-500">
                     <select class="g-type p-2 bg-white border border-slate-200 rounded-lg text-xs font-bold outline-none">
                         <option value="single" ${group?.type === 'single' ? 'selected' : ''}>เลือกได้ 1 ข้อ (บังคับ)</option>
                         <option value="multiple" ${group?.type === 'multiple' ? 'selected' : ''}>เลือกได้หลายข้อ</option>
@@ -4132,9 +4216,8 @@
                     <button type="button" onclick="this.closest('.extra-opt-group').remove()" class="text-xs bg-rose-100 text-rose-600 px-2.5 py-2 rounded-lg font-bold">ลบกลุ่ม</button>
                 </div>
                 <div class="g-choices space-y-1.5 pl-2 border-l-2 border-emerald-300"></div>
-                <button type="button" onclick="window.addChoiceToGroup(this.previousElementSibling)" class="text-xs text-emerald-700 font-bold hover:underline">+ เพิ่มตัวเลือกย่อย</button>
-            `;
-            container.appendChild(div);
+                <button type="button" onclick="window.addChoiceToGroup(this.previousElementSibling)" class="text-xs text-emerald-700 font-bold hover:underline">+ เพิ่มตัวเลือกย่อย</button>`;
+            document.getElementById('extra-opts-container').appendChild(div);
 
             const choicesBox = div.querySelector('.g-choices');
             if (group?.choices?.length) {
@@ -4148,26 +4231,40 @@
             const row = document.createElement('div');
             row.className = 'flex gap-2 items-center choice-row';
             row.innerHTML = `
-                <input type="text" placeholder="ชื่อตัวเลือกย่อย" value="${name}" class="c-name flex-1 p-1.5 bg-white border border-slate-200 rounded-lg text-xs outline-none">
-                <input type="number" placeholder="+บาท" value="${price}" min="0" class="c-price w-24 p-1.5 bg-white border border-slate-200 rounded-lg text-xs outline-none">
-                <button type="button" onclick="this.parentElement.remove()" class="text-slate-400 hover:text-rose-500 px-1.5"><i class="fas fa-trash-alt text-xs"></i></button>
-            `;
+                <input type="text" placeholder="ชื่อตัวเลือกย่อย" value="${esc(name)}" class="c-name flex-1 p-1.5 bg-white border border-slate-200 rounded-lg text-xs outline-none">
+                <input type="number" placeholder="+บาท" value="${esc(price)}" min="0" class="c-price w-24 p-1.5 bg-white border border-slate-200 rounded-lg text-xs outline-none">
+                <button type="button" onclick="this.parentElement.remove()" class="text-slate-400 hover:text-rose-500 px-1.5"><i class="fas fa-trash-alt text-xs"></i></button>`;
             choicesBox.appendChild(row);
         };
 
-        // เปิด / ปิดฟอร์มเมนูไฮไลท์
-        window.openHighlightForm = (id = null) => {
-            const item = id ? highlightList.find(x => x.id === id) : null;
-            if (id && !item) return window.showCustomAlert('ไม่พบข้อมูลเมนูไฮไลท์');
+        // ---------- 6. เปิด / ปิด Modal ----------
+        function setBusy(busy, text = '') {
+            const btn = document.getElementById('hl-save-btn');
+            btn.disabled = busy;
+            btn.innerHTML = busy
+                ? `<i class="fas fa-spinner fa-spin mr-1"></i> ${esc(text || 'กำลังบันทึก...')}`
+                : '<i class="fas fa-save mr-1"></i> บันทึกข้อมูล';
+            const status = document.getElementById('hl-upload-status');
+            status.classList.toggle('hidden', !busy || !text);
+            status.textContent = busy ? text : '';
+        }
 
+        window.openHighlightForm = (id = null) => {
             document.getElementById('hl-form').reset();
             document.getElementById('quick-opts-container').innerHTML = '';
             document.getElementById('extra-opts-container').innerHTML = '';
-            document.getElementById('hl-id').value = item ? item.id : '';
-            populateLinkedMenuSelect(item?.linkedMenuId || '');
+            document.getElementById('hl-id').value = id || '';
 
-            if (item) {
+            for (const k of ['video', 'start', 'end']) {
+                pending[k] = null; cleared[k] = false; media[k] = '';
+                document.getElementById('file-' + k).value = '';
+            }
+
+            if (id) {
+                const item = highlightList.find(x => x.id === id);
+                if (!item) return;
                 document.getElementById('hl-modal-title').innerText = 'แก้ไขเมนูที่เป็นกระแส';
+                document.getElementById('hl-linked-menu').value = item.linkedMenuId || '';
                 document.getElementById('hl-order').value = item.order || 1;
                 document.getElementById('hl-badge').value = item.badge || 'เมนูที่เป็นกระแส';
                 document.getElementById('hl-active').checked = item.active !== false;
@@ -4177,10 +4274,11 @@
                 document.getElementById('hl-desc').value = item.description || '';
                 document.getElementById('hl-extra').value = item.extraText || '';
                 document.getElementById('hl-price').value = item.price || 0;
-                document.getElementById('hl-video-url').value = item.videoUrl || '';
-                document.getElementById('hl-start-img').value = item.startImgUrl || '';
-                document.getElementById('hl-end-img').value = item.endImgUrl || '';
                 document.getElementById('hl-reveal-time').value = item.revealTime ?? 2.0;
+
+                media.video = item.videoUrl || '';
+                media.start = item.startImgUrl || '';
+                media.end = item.endImgUrl || '';
 
                 (item.quickOptions || []).forEach(q => window.addQuickOptRow(q.name, q.price));
                 renderExtraOptionsForm(item.options || []);
@@ -4189,25 +4287,38 @@
                 document.getElementById('hl-order').value = highlightList.length + 1;
             }
 
-            const modal = document.getElementById('hl-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            renderPreview('video');
+            renderPreview('start');
+            renderPreview('end');
+            document.getElementById('hl-modal').classList.remove('hidden');
+            document.getElementById('hl-modal').classList.add('flex');
         };
 
         window.closeHighlightForm = () => {
-            const modal = document.getElementById('hl-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            document.getElementById('hl-modal').classList.add('hidden');
+            document.getElementById('hl-modal').classList.remove('flex');
         };
 
-        // บันทึกข้อมูลลง Firestore
+        // ---------- 7. บันทึกข้อมูล (อัปโหลดไฟล์ก่อน แล้วค่อยเขียน Firestore) ----------
         window.saveHighlightMenu = async (e) => {
             e.preventDefault();
-            const btn = document.getElementById('hl-save-btn');
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> กำลังบันทึก...';
+            setBusy(true, 'กำลังเตรียมบันทึก...');
 
             try {
+                const urls = {};
+                for (const kind of ['video', 'start', 'end']) {
+                    if (pending[kind]) {
+                        setBusy(true, `กำลังอัปโหลด${LABELS[kind]}...`);
+                        urls[kind] = await uploadMedia(pending[kind], kind);
+                    } else if (cleared[kind]) {
+                        urls[kind] = '';
+                    } else {
+                        urls[kind] = media[kind] || '';
+                    }
+                }
+
+                if (!urls.end) throw new Error('กรุณาเลือกภาพจานที่เสร็จแล้ว');
+
                 const quickOptions = [];
                 document.querySelectorAll('.quick-opt-row').forEach(row => {
                     const name = row.querySelector('.q-name').value.trim();
@@ -4241,15 +4352,16 @@
                     description: document.getElementById('hl-desc').value.trim(),
                     extraText: document.getElementById('hl-extra').value.trim(),
                     price: parseFloat(document.getElementById('hl-price').value) || 0,
-                    videoUrl: document.getElementById('hl-video-url').value.trim(),
-                    startImgUrl: document.getElementById('hl-start-img').value.trim(),
-                    endImgUrl: document.getElementById('hl-end-img').value.trim(),
+                    videoUrl: urls.video,
+                    startImgUrl: urls.start,
+                    endImgUrl: urls.end,
                     revealTime: parseFloat(document.getElementById('hl-reveal-time').value) || 2.0,
                     quickOptions,
                     options,
                     updated_at: serverTimestamp()
                 };
 
+                setBusy(true, 'กำลังบันทึกลงฐานข้อมูล...');
                 const editId = document.getElementById('hl-id').value;
                 if (editId) {
                     await updateDoc(doc(db, "highlight_menus", editId), payload);
@@ -4260,106 +4372,71 @@
 
                 window.closeHighlightForm();
             } catch (err) {
-                window.showCustomAlert("เกิดข้อผิดพลาด: " + err.message);
+                alert("เกิดข้อผิดพลาด: " + err.message);
             } finally {
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-save mr-1"></i> บันทึกข้อมูล';
+                setBusy(false);
             }
         };
 
         window.toggleHighlightActive = async (id, newState) => {
-            try {
-                await updateDoc(doc(db, "highlight_menus", id), { active: newState });
-            } catch (err) {
-                window.showCustomAlert("เกิดข้อผิดพลาดในการอัปเดตสถานะ");
+            await updateDoc(doc(db, "highlight_menus", id), { active: newState });
+        };
+
+        // ลบเฉพาะข้อมูลใน Firestore; ไฟล์ใน Supabase ยังคงอยู่ (กันลบพลาดและใช้ซ้ำได้)
+        window.deleteHighlight = async (id) => {
+            if (!confirm("ยืนยันการลบเมนูไฮไลท์รายการนี้?")) return;
+            await deleteDoc(doc(db, "highlight_menus", id));
+        };
+
+        // ---------- 8. ข้อมูลตัวอย่าง 3 เมนูวิดีโอ ----------
+        window.seedDemoHighlights = async () => {
+            if (!confirm("ต้องการเพิ่มข้อมูลตัวอย่างเมนูวิดีโอ 3 รายการลงในระบบใช่หรือไม่?")) return;
+
+            const demos = [
+                {
+                    order: 1, active: true, badge: "เมนูที่เป็นกระแส #1",
+                    tabName: "BIBIMBAP", titleLine1: "The Stone", titleLine2: "Bowl",
+                    description: "ข้าวยำเกาหลีหม้อหินร้อน เนื้อบูลโกกิ ซอสโคชูจังและไข่แดง",
+                    extraText: "", price: 190,
+                    startImgUrl: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261212_184622_013f0a17-3d41-49a1-882a-6078dee5193c.png&w=1920&q=85",
+                    videoUrl: "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261212_184711_d059fa76-242b-4d56-897a-73776729d4f7.mp4",
+                    endImgUrl: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261212_184531_4c1d66bb-d81d-4b3f-a4df-5b0837613dc9.png&w=1920&q=85",
+                    revealTime: 2.0, quickOptions: [], options: [], created_at: serverTimestamp()
+                },
+                {
+                    order: 2, active: true, badge: "เมนูที่เป็นกระแส #2",
+                    tabName: "DUMPLINGS", titleLine1: "The", titleLine2: "Steamer",
+                    description: "เกี๊ยวซ่านึ่งเข่งไม้ไผ่ไส้หมูและกุยช่าย เสิร์ฟพร้อมซอสพริกงาขาว 12 ชิ้น",
+                    extraText: "12 ชิ้น", price: 150,
+                    startImgUrl: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261212_184624_3c9880c6-a7ed-4338-865e-1dee58fff0a8.png&w=1920&q=85",
+                    videoUrl: "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261212_184714_1d925bed-7735-4b54-88fb-7e8dd1e6fd54.mp4",
+                    endImgUrl: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261212_184537_8af92c4e-97aa-4845-a6ca-0ce8ff63b28f.png&w=1920&q=85",
+                    revealTime: 2.2, quickOptions: [], options: [], created_at: serverTimestamp()
+                },
+                {
+                    order: 3, active: true, badge: "เมนูที่เป็นกระแส #3",
+                    tabName: "CHICKEN", titleLine1: "The Crunch", titleLine2: "Bucket",
+                    description: "ไก่ทอดเกาหลีกรอบสองชั้น เคลือบซอสเข้มข้นโรยงาคั่ว",
+                    extraText: "8 ชิ้น", price: 220,
+                    startImgUrl: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261212_184626_0ba33727-a4ae-48c6-956b-b7b21f6a337d.png&w=1920&q=85",
+                    videoUrl: "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261212_184718_b4dc50b9-9931-46a3-929a-765435f3cb91.mp4",
+                    endImgUrl: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261212_184544_ef140212-c090-4256-a78a-b814a7214469.png&w=1920&q=85",
+                    revealTime: 1.9,
+                    quickOptions: [
+                        { name: "ซอยการ์ลิค", price: 0 },
+                        { name: "ยางนยอม", price: 0 },
+                        { name: "ฮันนี่บัตเตอร์", price: 15 }
+                    ],
+                    options: [], created_at: serverTimestamp()
+                }
+            ];
+
+            for (const d of demos) {
+                await addDoc(collection(db, "highlight_menus"), d);
             }
+            alert("โหลดตัวอย่างเมนูวิดีโอ 3 รายการสำเร็จ!");
         };
-
-        window.deleteHighlight = (id) => {
-            window.showCustomConfirm('ยืนยันการลบเมนูไฮไลท์รายการนี้?', async () => {
-                try {
-                    await deleteDoc(doc(db, "highlight_menus", id));
-                } catch (err) {
-                    window.showCustomAlert("เกิดข้อผิดพลาดในการลบข้อมูล");
-                }
-            });
-        };
-
-        // โหลดข้อมูลตัวอย่าง 3 เมนูวิดีโอ (Seoul Street MAGI-2 Clips)
-        window.seedDemoHighlights = () => {
-            window.showCustomConfirm('ต้องการเพิ่มข้อมูลตัวอย่างเมนูวิดีโอ 3 รายการลงในระบบใช่หรือไม่?', async () => {
-                const demos = [
-                    {
-                        order: 1,
-                        active: true,
-                        badge: "เมนูที่เป็นกระแส #1",
-                        tabName: "BIBIMBAP",
-                        titleLine1: "The Stone",
-                        titleLine2: "Bowl",
-                        description: "ข้าวยำเกาหลีหม้อหินร้อน เนื้อบูลโกกิ ซอสโคชูจังและไข่แดง",
-                        extraText: "",
-                        price: 190,
-                        startImgUrl: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261212_184622_013f0a17-3d41-49a1-882a-6078dee5193c.png&w=1920&q=85",
-                        videoUrl: "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261212_184711_d059fa76-242b-4d56-897a-73776729d4f7.mp4",
-                        endImgUrl: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261212_184531_4c1d66bb-d81d-4b3f-a4df-5b0837613dc9.png&w=1920&q=85",
-                        revealTime: 2.0,
-                        quickOptions: [],
-                        options: [],
-                        created_at: serverTimestamp()
-                    },
-                    {
-                        order: 2,
-                        active: true,
-                        badge: "เมนูที่เป็นกระแส #2",
-                        tabName: "DUMPLINGS",
-                        titleLine1: "The",
-                        titleLine2: "Steamer",
-                        description: "เกี๊ยวซ่านึ่งเข่งไม้ไผ่ไส้หมูและกุยช่าย เสิร์ฟพร้อมซอสพริกงาขาว 12 ชิ้น",
-                        extraText: "12 ชิ้น",
-                        price: 150,
-                        startImgUrl: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261212_184624_3c9880c6-a7ed-4338-865e-1dee58fff0a8.png&w=1920&q=85",
-                        videoUrl: "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261212_184714_1d925bed-7735-4b54-88fb-7e8dd1e6fd54.mp4",
-                        endImgUrl: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261212_184537_8af92c4e-97aa-4845-a6ca-0ce8ff63b28f.png&w=1920&q=85",
-                        revealTime: 2.2,
-                        quickOptions: [],
-                        options: [],
-                        created_at: serverTimestamp()
-                    },
-                    {
-                        order: 3,
-                        active: true,
-                        badge: "เมนูที่เป็นกระแส #3",
-                        tabName: "CHICKEN",
-                        titleLine1: "The Crunch",
-                        titleLine2: "Bucket",
-                        description: "ไก่ทอดเกาหลีกรอบสองชั้น เคลือบซอสเข้มข้นโรยงาคั่ว",
-                        extraText: "8 ชิ้น",
-                        price: 220,
-                        startImgUrl: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261212_184626_0ba33727-a4ae-48c6-956b-b7b21f6a337d.png&w=1920&q=85",
-                        videoUrl: "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261212_184718_b4dc50b9-9931-46a3-929a-765435f3cb91.mp4",
-                        endImgUrl: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261212_184544_ef140212-c090-4256-a78a-b814a7214469.png&w=1920&q=85",
-                        revealTime: 1.9,
-                        quickOptions: [
-                            { name: "ซอยการ์ลิค", price: 0 },
-                            { name: "ยางนยอม", price: 0 },
-                            { name: "ฮันนี่บัตเตอร์", price: 15 }
-                        ],
-                        options: [],
-                        created_at: serverTimestamp()
-                    }
-                ];
-
-                try {
-                    for (const d of demos) {
-                        await addDoc(collection(db, "highlight_menus"), d);
-                    }
-                    window.showCustomAlert("โหลดตัวอย่างเมนูวิดีโอ 3 รายการสำเร็จ!");
-                } catch (err) {
-                    window.showCustomAlert("เกิดข้อผิดพลาดในการโหลดตัวอย่าง: " + err.message);
-                }
-            });
-        };
-
+        })();
     </script>
 </body>
 </html>
